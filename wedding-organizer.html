@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amore Wedding Organizer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:    #faf6f1;
+      --blush:    #e8c4b8;
+      --rose:     #c9816a;
+      --deep:     #5c3d35;
+      --gold:     #c9a96e;
+      --sage:     #8a9e8c;
+      --white:    #ffffff;
+      --text:     #3a2a25;
+      --muted:    #9b8880;
+      --section-gap: 120px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb { background: var(--blush); border-radius: 3px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 6vw;
+      background: rgba(250,246,241,0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(201,169,110,0.18);
+      transition: padding .35s;
+    }
+    nav.scrolled { padding: 14px 6vw; }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem; font-weight: 600; letter-spacing: .06em;
+      color: var(--deep); text-decoration: none;
+    }
+    .nav-logo span { color: var(--gold); }
+
+    .nav-links {
+      display: flex; gap: 38px; list-style: none;
+    }
+    .nav-links a {
+      font-size: .78rem; font-weight: 500; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--deep);
+      text-decoration: none; position: relative; transition: color .3s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--gold); transform: scaleX(0);
+      transform-origin: right; transition: transform .35s ease;
+    }
+    .nav-links a:hover { color: var(--rose); }
+    .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    .nav-cta {
+      background: var(--rose); color: #fff !important;
+      padding: 9px 22px; border-radius: 50px;
+      transition: background .3s, transform .2s !important;
+    }
+    .nav-cta::after { display: none !important; }
+    .nav-cta:hover { background: var(--deep) !important; transform: translateY(-2px); }
+
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; background: none; border: none; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      background: var(--deep); border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none; flex-direction: column; gap: 0;
+      position: fixed; top: 66px; left: 0; right: 0;
+      background: rgba(250,246,241,0.97); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--blush); z-index: 99;
+      transform: translateY(-10px); opacity: 0;
+      transition: transform .35s ease, opacity .35s ease;
+      pointer-events: none;
+    }
+    .mobile-menu.open {
+      display: flex; transform: translateY(0); opacity: 1; pointer-events: all;
+    }
+    .mobile-menu a {
+      padding: 17px 6vw;
+      font-size: .85rem; font-weight: 500; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--deep); text-decoration: none;
+      border-bottom: 1px solid rgba(201,169,110,.15);
+      transition: background .2s, color .2s;
+    }
+    .mobile-menu a:hover { background: var(--blush); color: var(--deep); }
+    .mobile-menu a:last-child { border-bottom: none; }
+
+    /* ── SECTIONS COMMON ── */
+    section { padding: var(--section-gap) 6vw; }
+
+    .section-tag {
+      font-size: .7rem; font-weight: 500; letter-spacing: .22em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 300; line-height: 1.15; color: var(--deep);
+    }
+    .section-title em { font-style: italic; color: var(--rose); }
+    .divider {
+      width: 56px; height: 1px; background: var(--gold);
+      margin: 24px 0;
+    }
+    .section-body {
+      font-size: .95rem; line-height: 1.85; color: var(--muted);
+      max-width: 560px;
+    }
+
+    /* ── HERO ── */
+    #home {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 6vw;
+      background:
+        radial-gradient(ellipse 70% 60% at 80% 50%, rgba(232,196,184,.45) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 70% at 20% 80%, rgba(201,169,110,.18) 0%, transparent 65%),
+        var(--cream);
+      position: relative; overflow: hidden;
+    }
+    .hero-decor {
+      position: absolute; pointer-events: none;
+    }
+    .hero-decor-ring {
+      width: clamp(300px,50vw,620px); height: clamp(300px,50vw,620px);
+      border: 1px solid rgba(201,169,110,.22);
+      border-radius: 50%;
+      top: 50%; right: -8%;
+      transform: translateY(-50%);
+      animation: spin 40s linear infinite;
+    }
+    .hero-decor-ring2 {
+      width: clamp(200px,34vw,440px); height: clamp(200px,34vw,440px);
+      border: 1px dashed rgba(232,196,184,.5);
+      border-radius: 50%;
+      top: 50%; right: 2%;
+      transform: translateY(-50%);
+      animation: spin 28s linear infinite reverse;
+    }
+    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    .hero-content {
+      max-width: 640px; animation: fadeUp .9s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-eyebrow {
+      font-size: .72rem; letter-spacing: .28em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero-eyebrow::before {
+      content: ''; display: inline-block;
+      width: 38px; height: 1px; background: var(--gold);
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 8vw, 6.2rem);
+      font-weight: 300; line-height: 1.05; color: var(--deep);
+      margin-bottom: 28px;
+    }
+    .hero-title em { font-style: italic; color: var(--rose); display: block; }
+
+    .hero-sub {
+      font-size: clamp(.88rem, 1.3vw, 1rem);
+      line-height: 1.8; color: var(--muted);
+      max-width: 440px; margin-bottom: 46px;
+    }
+
+    .hero-btns { display: flex; gap: 18px; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--rose); color: #fff;
+      padding: 15px 38px; border-radius: 50px;
+      font-size: .8rem; letter-spacing: .14em; text-transform: uppercase;
+      text-decoration: none; font-weight: 500;
+      transition: background .3s, transform .2s, box-shadow .3s;
+      box-shadow: 0 8px 28px rgba(201,129,106,.28);
+    }
+    .btn-primary:hover {
+      background: var(--deep); transform: translateY(-3px);
+      box-shadow: 0 14px 36px rgba(92,61,53,.22);
+    }
+
+    .btn-outline {
+      border: 1.5px solid var(--gold); color: var(--deep);
+      padding: 14px 36px; border-radius: 50px;
+      font-size: .8rem; letter-spacing: .14em; text-transform: uppercase;
+      text-decoration: none; font-weight: 500;
+      transition: background .3s, color .3s, transform .2s;
+    }
+    .btn-outline:hover {
+      background: var(--gold); color: #fff; transform: translateY(-3px);
+    }
+
+    .hero-stats {
+      display: flex; gap: 40px; margin-top: 60px;
+      padding-top: 40px; border-top: 1px solid rgba(201,169,110,.22);
+      flex-wrap: wrap;
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem; font-weight: 600; color: var(--rose);
+    }
+    .stat-label {
+      font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--muted); margin-top: 2px;
+    }
+
+    /* ── PROFILE ── */
+    #profile {
+      background: var(--white);
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+    }
+    .profile-img-wrap {
+      position: relative;
+    }
+    .profile-img-frame {
+      width: 100%; padding-top: 120%;
+      background:
+        linear-gradient(135deg, var(--blush) 0%, rgba(201,169,110,.25) 100%);
+      border-radius: 12px 48px 12px 48px;
+      position: relative; overflow: hidden;
+    }
+    .profile-img-inner {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 5rem; color: rgba(201,169,110,.4);
+    }
+    .profile-img-badge {
+      position: absolute; bottom: -20px; right: -20px;
+      width: 130px; height: 130px;
+      background: var(--deep); border-radius: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      box-shadow: 0 12px 36px rgba(92,61,53,.25);
+      animation: badge-float 4s ease-in-out infinite;
+    }
+    @keyframes badge-float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .badge-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem; font-weight: 600; color: var(--gold); line-height: 1;
+    }
+    .badge-text {
+      font-size: .6rem; letter-spacing: .12em; text-transform: uppercase;
+      color: rgba(255,255,255,.75); text-align: center; padding: 0 8px;
+    }
+
+    .profile-values {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 18px; margin-top: 36px;
+    }
+    .value-card {
+      background: var(--cream); border-radius: 14px;
+      padding: 20px; border: 1px solid rgba(201,169,110,.2);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .value-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(201,169,110,.14);
+    }
+    .value-icon { font-size: 1.5rem; margin-bottom: 10px; }
+    .value-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; font-weight: 600; color: var(--deep); margin-bottom: 5px;
+    }
+    .value-desc { font-size: .78rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── SERVICES ── */
+    #service {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(232,196,184,.25) 0%, transparent 65%),
+        var(--cream);
+    }
+    .services-header { text-align: center; margin-bottom: 70px; }
+    .services-header .divider { margin: 24px auto; }
+    .services-header .section-body { margin: 0 auto; text-align: center; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 28px;
+    }
+    .service-card {
+      background: var(--white); border-radius: 20px;
+      padding: 42px 36px;
+      border: 1px solid rgba(201,169,110,.15);
+      position: relative; overflow: hidden;
+      transition: transform .35s, box-shadow .35s;
+    }
+    .service-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--blush), var(--gold));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .4s ease;
+    }
+    .service-card:hover { transform: translateY(-8px); box-shadow: 0 24px 56px rgba(92,61,53,.1); }
+    .service-card:hover::before { transform: scaleX(1); }
+
+    .service-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.6rem; font-weight: 600;
+      color: rgba(201,169,110,.18); line-height: 1;
+      margin-bottom: 16px; display: block;
+    }
+    .service-icon { font-size: 2rem; margin-bottom: 18px; display: block; }
+    .service-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem; font-weight: 600; color: var(--deep);
+      margin-bottom: 14px;
+    }
+    .service-desc {
+      font-size: .84rem; line-height: 1.75; color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .service-features {
+      list-style: none; display: flex; flex-direction: column; gap: 8px;
+    }
+    .service-features li {
+      font-size: .78rem; color: var(--muted);
+      padding-left: 16px; position: relative;
+    }
+    .service-features li::before {
+      content: '◆'; position: absolute; left: 0;
+      font-size: .45rem; color: var(--gold); top: 5px;
+    }
+
+    /* ── GALLERY STRIP ── */
+    .gallery-strip {
+      display: flex; gap: 18px; overflow-x: auto;
+      padding: 0 6vw 8px; margin-top: 60px;
+      scrollbar-width: none;
+    }
+    .gallery-strip::-webkit-scrollbar { display: none; }
+    .gallery-item {
+      flex: 0 0 220px; height: 300px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--blush), var(--sage));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; color: rgba(255,255,255,.7);
+      transition: transform .3s;
+      cursor: pointer;
+    }
+    .gallery-item:hover { transform: scale(1.04); }
+    .gallery-item:nth-child(even) {
+      background: linear-gradient(135deg, var(--gold), var(--rose));
+    }
+    .gallery-item:nth-child(3n) {
+      background: linear-gradient(135deg, var(--sage), var(--deep));
+    }
+
+    /* ── TESTIMONIAL ── */
+    #testimonials {
+      background: var(--deep);
+      padding: var(--section-gap) 6vw;
+    }
+    .testimonials-inner { text-align: center; }
+    .testimonials-inner .section-tag { color: var(--gold); }
+    .testimonials-inner .section-title { color: var(--cream); }
+    .testimonials-inner .divider { margin: 24px auto; background: var(--gold); }
+
+    .testimonial-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+      gap: 24px; margin-top: 56px;
+    }
+    .testi-card {
+      background: rgba(255,255,255,.06); border: 1px solid rgba(201,169,110,.2);
+      border-radius: 18px; padding: 36px;
+      text-align: left; transition: background .3s;
+    }
+    .testi-card:hover { background: rgba(255,255,255,.1); }
+    .testi-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem; color: var(--gold); line-height: .6; margin-bottom: 18px;
+    }
+    .testi-text {
+      font-size: .88rem; line-height: 1.8; color: rgba(250,246,241,.8);
+      margin-bottom: 24px;
+    }
+    .testi-author { display: flex; align-items: center; gap: 14px; }
+    .testi-avatar {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blush), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .testi-name {
+      font-weight: 500; color: var(--cream); font-size: .88rem;
+    }
+    .testi-date {
+      font-size: .72rem; color: var(--gold); margin-top: 2px;
+    }
+
+    /* ── CONTACT ── */
+    #contact {
+      background: var(--white);
+    }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;
+    }
+    .contact-info { padding-top: 10px; }
+
+    .contact-items { display: flex; flex-direction: column; gap: 22px; margin-top: 38px; }
+    .contact-item {
+      display: flex; gap: 18px; align-items: flex-start;
+    }
+    .contact-item-icon {
+      width: 48px; height: 48px; flex: 0 0 48px;
+      background: var(--cream); border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; border: 1px solid rgba(201,169,110,.25);
+    }
+    .contact-item-label {
+      font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 4px;
+    }
+    .contact-item-value {
+      font-size: .92rem; color: var(--deep); font-weight: 500;
+    }
+
+    .contact-form-side {
+      background: var(--cream); border-radius: 24px;
+      padding: 46px; border: 1px solid rgba(201,169,110,.2);
+    }
+    .form-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem; font-weight: 600; color: var(--deep); margin-bottom: 30px;
+    }
+    .form-group { margin-bottom: 22px; }
+    .form-label {
+      display: block; font-size: .72rem; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+    }
+    .form-input, .form-textarea {
+      width: 100%; background: var(--white);
+      border: 1.5px solid rgba(201,169,110,.3);
+      border-radius: 12px; padding: 14px 18px;
+      font-family: 'Jost', sans-serif; font-size: .9rem; color: var(--deep);
+      transition: border-color .3s;
+      outline: none; resize: none;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--rose);
+    }
+    .form-textarea { height: 120px; }
+
+    .wa-btn {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      width: 100%; background: #25D366; color: #fff;
+      padding: 16px 24px; border-radius: 50px;
+      font-size: .82rem; letter-spacing: .12em; text-transform: uppercase;
+      font-weight: 600; text-decoration: none;
+      transition: background .3s, transform .2s, box-shadow .3s;
+      box-shadow: 0 8px 28px rgba(37,211,102,.28);
+      margin-top: 8px;
+    }
+    .wa-btn:hover {
+      background: #1ebe5d; transform: translateY(-3px);
+      box-shadow: 0 14px 36px rgba(37,211,102,.35);
+    }
+    .wa-icon { font-size: 1.3rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--deep);
+      padding: 60px 6vw 36px;
+    }
+    .footer-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 40px; flex-wrap: wrap;
+      padding-bottom: 48px;
+      border-bottom: 1px solid rgba(201,169,110,.2);
+      margin-bottom: 32px;
+    }
+    .footer-brand .nav-logo { font-size: 1.7rem; color: var(--cream); }
+    .footer-brand .nav-logo span { color: var(--gold); }
+    .footer-tagline {
+      font-size: .85rem; color: rgba(250,246,241,.55);
+      margin-top: 10px; max-width: 220px; line-height: 1.65;
+    }
+    .footer-links h4 {
+      font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 18px;
+    }
+    .footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a {
+      font-size: .84rem; color: rgba(250,246,241,.65);
+      text-decoration: none; transition: color .3s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-copy {
+      font-size: .75rem; color: rgba(250,246,241,.4);
+    }
+    .footer-socials { display: flex; gap: 14px; }
+    .social-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(201,169,110,.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .9rem; cursor: pointer; transition: background .3s;
+      text-decoration: none; color: rgba(250,246,241,.7);
+    }
+    .social-btn:hover { background: var(--rose); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .profile-grid, .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+      .profile-img-badge { bottom: 14px; right: 14px; }
+    }
+    @media (max-width: 600px) {
+      :root { --section-gap: 80px; }
+      .hero-stats { gap: 28px; }
+      .contact-form-side { padding: 28px 20px; }
+      .gallery-item { flex: 0 0 170px; height: 240px; }
+      .footer-top { flex-direction: column; }
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#home" class="nav-logo">Amore<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#profile">Profile</a></li>
+    <li><a href="#service">Service</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home"    onclick="closeMobile()">Home</a>
+  <a href="#profile" onclick="closeMobile()">Profile</a>
+  <a href="#service" onclick="closeMobile()">Service</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- HOME -->
+<section id="home">
+  <div class="hero-decor hero-decor-ring"></div>
+  <div class="hero-decor hero-decor-ring2"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Wedding Organizer</p>
+    <h1 class="hero-title">
+      Wujudkan<br>Pernikahan
+      <em>Impianmu</em>
+    </h1>
+    <p class="hero-sub">
+      Kami hadir untuk merangkai setiap momen spesial menjadi kenangan abadi yang penuh cinta, keindahan, dan kebahagiaan sejati.
+    </p>
+    <div class="hero-btns">
+      <a href="#service" class="btn-primary">Lihat Layanan</a>
+      <a href="#contact" class="btn-outline">Hubungi Kami</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">500+</div>
+        <div class="stat-label">Pernikahan Sukses</div>
+      </div>
+      <div>
+        <div class="stat-num">12+</div>
+        <div class="stat-label">Tahun Pengalaman</div>
+      </div>
+      <div>
+        <div class="stat-num">98%</div>
+        <div class="stat-label">Kepuasan Klien</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile">
+  <div class="profile-grid">
+    <div class="profile-img-wrap reveal">
+      <div class="profile-img-frame">
+        <div class="profile-img-inner">🌸</div>
+      </div>
+      <div class="profile-img-badge">
+        <span class="badge-num">500+</span>
+        <span class="badge-text">Pernikahan Bahagia</span>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:.15s">
+      <p class="section-tag">Tentang Kami</p>
+      <h2 class="section-title">Tim yang Berdedikasi untuk <em>Hari Istimewamu</em></h2>
+      <div class="divider"></div>
+      <p class="section-body">
+        Amore Wedding Organizer berdiri sejak 2012, hadir dengan komitmen penuh untuk menciptakan pernikahan yang tak terlupakan. Dengan pengalaman lebih dari satu dekade, tim kami terdiri dari para profesional yang bersemangat dan penuh kreativitas.
+      </p>
+      <p class="section-body" style="margin-top:14px;">
+        Kami percaya setiap pasangan memiliki cerita unik. Tugas kami adalah memastikan cerita itu tersampaikan dengan indah di hari paling bersejarah dalam hidup Anda.
+      </p>
+      <div class="profile-values">
+        <div class="value-card">
+          <div class="value-icon">💎</div>
+          <div class="value-name">Elegan</div>
+          <div class="value-desc">Setiap detail dirancang dengan sentuhan mewah dan keanggunan.</div>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">🤝</div>
+          <div class="value-name">Terpercaya</div>
+          <div class="value-desc">Komitmen kami adalah kepercayaan yang Anda berikan kepada kami.</div>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">✨</div>
+          <div class="value-name">Kreatif</div>
+          <div class="value-desc">Ide segar dan konsep unik untuk setiap pasangan.</div>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">💐</div>
+          <div class="value-name">Personal</div>
+          <div class="value-desc">Layanan yang disesuaikan dengan visi dan impian Anda.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICE -->
+<section id="service">
+  <div class="services-header reveal">
+    <p class="section-tag">Layanan Kami</p>
+    <h2 class="section-title">Paket <em>Pernikahan</em> Pilihan</h2>
+    <div class="divider"></div>
+    <p class="section-body">
+      Dari konsep sederhana nan intimate hingga pesta megah, kami siap mewujudkan setiap detail impian pernikahan Anda.
+    </p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <span class="service-num">01</span>
+      <span class="service-icon">💍</span>
+      <h3 class="service-name">Full Package</h3>
+      <p class="service-desc">Layanan lengkap dari awal hingga hari H. Kami urus semua, Anda cukup menikmati.</p>
+      <ul class="service-features">
+        <li>Konsultasi & perencanaan konsep</li>
+        <li>Dekorasi venue & floral arrangement</li>
+        <li>Koordinasi vendor & catering</li>
+        <li>Wedding day coordinator</li>
+        <li>Dokumentasi foto & video</li>
+      </ul>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.1s">
+      <span class="service-num">02</span>
+      <span class="service-icon">🌸</span>
+      <h3 class="service-name">Dekorasi & Floral</h3>
+      <p class="service-desc">Transformasi venue impian Anda dengan sentuhan bunga segar dan dekorasi artistik.</p>
+      <ul class="service-features">
+        <li>Custom floral arrangement</li>
+        <li>Backdrop & altar decoration</li>
+        <li>Table centerpiece</li>
+        <li>Aisle & entrance decoration</li>
+        <li>Bridal bouquet & corsage</li>
+      </ul>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.2s">
+      <span class="service-num">03</span>
+      <span class="service-icon">🍽️</span>
+      <h3 class="service-name">Catering & F&B</h3>
+      <p class="service-desc">Hidangan istimewa yang memanjakan lidah seluruh tamu undangan Anda.</p>
+      <ul class="service-features">
+        <li>Menu internasional & lokal</li>
+        <li>Wedding cake custom</li>
+        <li>Cocktail & welcome drinks</li>
+        <li>Profesional waiters</li>
+        <li>Halal certified</li>
+      </ul>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.3s">
+      <span class="service-num">04</span>
+      <span class="service-icon">📸</span>
+      <h3 class="service-name">Dokumentasi</h3>
+      <p class="service-desc">Abadikan setiap momen berharga dengan kualitas foto dan video sinematik.</p>
+      <ul class="service-features">
+        <li>Pre-wedding photoshoot</li>
+        <li>Wedding day photography</li>
+        <li>Cinematic wedding film</li>
+        <li>Drone aerial shot</li>
+        <li>Foto album premium</li>
+      </ul>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.4s">
+      <span class="service-num">05</span>
+      <span class="service-icon">🎵</span>
+      <h3 class="service-name">Entertainment</h3>
+      <p class="service-desc">Hiburan berkelas yang membuat suasana pernikahan semakin meriah dan berkesan.</p>
+      <ul class="service-features">
+        <li>Live band & string quartet</li>
+        <li>MC profesional bilingual</li>
+        <li>Sound system premium</li>
+        <li>Photo booth & props</li>
+        <li>Custom monogram lighting</li>
+      </ul>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.5s">
+      <span class="service-num">06</span>
+      <span class="service-icon">🚗</span>
+      <h3 class="service-name">Transportasi</h3>
+      <p class="service-desc">Layanan transportasi mewah untuk memastikan hari pernikahan Anda berjalan sempurna.</p>
+      <ul class="service-features">
+        <li>Mobil pengantin klasik</li>
+        <li>Shuttle tamu VIP</li>
+        <li>Antar jemput vendor</li>
+        <li>Dekorasi kendaraan</li>
+        <li>Driver profesional</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Gallery Strip -->
+  <div class="gallery-strip">
+    <div class="gallery-item">🌷</div>
+    <div class="gallery-item">💒</div>
+    <div class="gallery-item">🎂</div>
+    <div class="gallery-item">💐</div>
+    <div class="gallery-item">🥂</div>
+    <div class="gallery-item">📸</div>
+    <div class="gallery-item">🎻</div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testimonials-inner">
+    <p class="section-tag">Cerita Mereka</p>
+    <h2 class="section-title" style="color:var(--cream)">Kebahagiaan <em>Klien Kami</em></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="testimonial-grid">
+    <div class="testi-card reveal">
+      <div class="testi-quote">"</div>
+      <p class="testi-text">Amore benar-benar mewujudkan impian kami. Setiap detail diperhatikan dengan penuh kasih. Pernikahan kami menjadi hari paling sempurna yang pernah kami bayangkan!</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👰</div>
+        <div>
+          <div class="testi-name">Amelia & Reza</div>
+          <div class="testi-date">Maret 2024 · Grand Hyatt Jakarta</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal" style="transition-delay:.12s">
+      <div class="testi-quote">"</div>
+      <p class="testi-text">Tim Amore sangat profesional dan responsif. Mereka menangani semua kekhawatiran kami dengan sabar. Dekorasi garden party kami luar biasa indah!</p>
+      <div class="testi-author">
+        <div class="testi-avatar">💑</div>
+        <div>
+          <div class="testi-name">Sarah & Dimas</div>
+          <div class="testi-date">Juni 2024 · Villa Puncak Bogor</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal" style="transition-delay:.24s">
+      <div class="testi-quote">"</div>
+      <p class="testi-text">Kami menikah di Bali dan memilih Amore sebagai wedding organizer. Hasilnya sungguh magical! Semua vendor yang mereka rekomendasikan benar-benar top.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">🌺</div>
+        <div>
+          <div class="testi-name">Nadia & Arif</div>
+          <div class="testi-date">Oktober 2024 · The Layar Bali</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <p class="section-tag">Hubungi Kami</p>
+      <h2 class="section-title">Mari <em>Bicara</em> Tentang Impianmu</h2>
+      <div class="divider"></div>
+      <p class="section-body">
+        Kami siap mendengar setiap impian dan keinginan Anda. Konsultasi pertama gratis, tanpa komitmen. Cukup hubungi kami dan mari mulai perjalanan indah ini bersama.
+      </p>
+      <div class="contact-items">
+        <div class="contact-item">
+          <div class="contact-item-icon">📍</div>
+          <div>
+            <div class="contact-item-label">Alamat</div>
+            <div class="contact-item-value">Jl. Sudirman No. 88, Jakarta Pusat 10220</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">📞</div>
+          <div>
+            <div class="contact-item-label">Telepon / WhatsApp</div>
+            <div class="contact-item-value">+62 812-3456-7890</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">📧</div>
+          <div>
+            <div class="contact-item-label">Email</div>
+            <div class="contact-item-value">hello@amorewedding.id</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">🕐</div>
+          <div>
+            <div class="contact-item-label">Jam Operasional</div>
+            <div class="contact-item-value">Senin – Sabtu, 09.00 – 18.00 WIB</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form-side reveal" style="transition-delay:.15s">
+      <p class="form-title">Kirim Pesan</p>
+      <div class="form-group">
+        <label class="form-label">Nama Lengkap</label>
+        <input type="text" class="form-input" placeholder="Nama Anda & Pasangan" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nomor WhatsApp</label>
+        <input type="text" class="form-input" placeholder="+62 8xx-xxxx-xxxx" id="waNumber" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Rencana Tanggal Pernikahan</label>
+        <input type="date" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pesan</label>
+        <textarea class="form-textarea" placeholder="Ceritakan impian pernikahan Anda..." id="waMessage"></textarea>
+      </div>
+      <a href="#" class="wa-btn" id="waSendBtn">
+        <span class="wa-icon">💬</span>
+        Chat via WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#home" class="nav-logo">Amore<span>.</span></a>
+      <p class="footer-tagline">Mewujudkan pernikahan impian dengan sentuhan cinta dan keahlian kami.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Navigasi</h4>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#profile">Profile</a></li>
+        <li><a href="#service">Service</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Layanan</h4>
+      <ul>
+        <li><a href="#service">Full Package</a></li>
+        <li><a href="#service">Dekorasi & Floral</a></li>
+        <li><a href="#service">Catering & F&B</a></li>
+        <li><a href="#service">Dokumentasi</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Kontak</h4>
+      <ul>
+        <li><a href="tel:+6281234567890">+62 812-3456-7890</a></li>
+        <li><a href="mailto:hello@amorewedding.id">hello@amorewedding.id</a></li>
+        <li><a href="#contact">Jakarta Pusat</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 Amore Wedding Organizer. All rights reserved.</p>
+    <div class="footer-socials">
+      <a class="social-btn" href="#" title="Instagram">📸</a>
+      <a class="social-btn" href="#" title="TikTok">🎵</a>
+      <a class="social-btn" href="#" title="Facebook">💙</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // NAV scroll shrink
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Hamburger
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  function closeMobile() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }
+
+  // WhatsApp button
+  document.getElementById('waSendBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    const num = document.getElementById('waNumber').value.trim();
+    const msg = document.getElementById('waMessage').value.trim();
+    const phone = '6281234567890'; // ganti nomor WA Anda
+    const text = msg
+      ? encodeURIComponent('Halo Amore Wedding Organizer, saya ingin konsultasi mengenai pernikahan saya. ' + msg)
+      : encodeURIComponent('Halo Amore Wedding Organizer, saya ingin konsultasi mengenai layanan pernikahan Anda.');
+    window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
